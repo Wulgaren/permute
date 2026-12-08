@@ -25,7 +25,7 @@ _AAC_NMR_CACHE: bool | None = None
 _FPS_MODE_OPTION: str | None = None
 
 _TASKPOLICY = "/usr/sbin/taskpolicy"
-_QOS_MODES = {"background", "utility", "default"}
+_QOS_MODES = {"background", "utility"}
 
 
 def _thread_count() -> int:
@@ -49,7 +49,7 @@ def _x265_pool_args() -> list[str]:
 
 def _qos_prefix() -> list[str]:
     """Wrap ffmpeg in a lower macOS scheduling class; PERMUTE_QOS=off disables it."""
-    mode = os.environ.get("PERMUTE_QOS", "background").strip().lower()
+    mode = os.environ.get("PERMUTE_QOS", "utility").strip().lower()
     if mode == "off":
         return []
     if mode not in _QOS_MODES:
@@ -162,9 +162,9 @@ def h265_video_bitrate_args(
         if preset:
             args.extend(["-preset", preset])
         if pass_num is not None:
-            args.extend(["-pass", str(pass_num)])
+            args.extend(["-pass:v", str(pass_num)])
         if passlog is not None:
-            args.extend(["-passlogfile", str(passlog)])
+            args.extend(["-passlogfile:v", str(passlog)])
         args.extend(["-tag:v", "hvc1"])
         return args
     if "hevc_videotoolbox" in encoders:
@@ -177,9 +177,9 @@ def h265_video_bitrate_args(
         if preset:
             args.extend(["-preset", preset])
         if pass_num is not None:
-            args.extend(["-pass", str(pass_num)])
+            args.extend(["-pass:v", str(pass_num)])
         if passlog is not None:
-            args.extend(["-passlogfile", str(passlog)])
+            args.extend(["-passlogfile:v", str(passlog)])
         return args
     if "h264_videotoolbox" in encoders:
         return ["-c:v", "h264_videotoolbox", "-b:v", f"{bitrate_k}k"]
